@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruleta Creativa de Retos</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 20px;
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            margin: 0 auto 40px;
+        }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: transform 3s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .wheel-section {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: 100% 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            padding: 0;
+            box-sizing: border-box;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .wheel-section span {
+            transform: rotate(-22.5deg);
+            display: block;
+            width: 80px;
+            margin-left: 40px;
+            margin-top: 20px;
+        }
+
+        .wheel-section:nth-child(1) { background: #ff6b6b; transform: rotate(0deg); }
+        .wheel-section:nth-child(2) { background: #4ecdc4; transform: rotate(45deg); }
+        .wheel-section:nth-child(3) { background: #45b7d1; transform: rotate(90deg); }
+        .wheel-section:nth-child(4) { background: #96ceb4; transform: rotate(135deg); }
+        .wheel-section:nth-child(5) { background: #feca57; transform: rotate(180deg); }
+        .wheel-section:nth-child(6) { background: #ff9ff3; transform: rotate(225deg); }
+        .wheel-section:nth-child(7) { background: #54a0ff; transform: rotate(270deg); }
+        .wheel-section:nth-child(8) { background: #5f27cd; transform: rotate(315deg); }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid #fff;
+            z-index: 10;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .spin-button {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .spin-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(0,0,0,0.3);
+        }
+
+        .spin-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .challenge-display {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .challenge-display.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .challenge-text {
+            font-size: 1.3rem;
+            color: #333;
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .challenge-category {
+            display: inline-block;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            background: rgba(255,255,255,0.1);
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .wheel-container {
+                width: 300px;
+                height: 300px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .challenge-text {
+                font-size: 1.1rem;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Ruleta Creativa</h1>
+        <p class="subtitle">¡Gira la ruleta y acepta el desafío creativo!</p>
+        
+        <div class="wheel-container">
+            <div class="wheel-pointer"></div>
+            <div class="wheel" id="wheel">
+                <div class="wheel-section"><span>Reel 15s</span></div>
+                <div class="wheel-section"><span>Título Viral</span></div>
+                <div class="wheel-section"><span>Historia 1min</span></div>
+                <div class="wheel-section"><span>Post Visual</span></div>
+                <div class="wheel-section"><span>Copy Creativo</span></div>
+                <div class="wheel-section"><span>Video Trend</span></div>
+                <div class="wheel-section"><span>Foto Concept</span></div>
+                <div class="wheel-section"><span>Micro Content</span></div>
+            </div>
+        </div>
+        
+        <button class="spin-button" id="spinBtn" onclick="spinWheel()">
+            🎲 ¡GIRAR RULETA!
+        </button>
+        
+        <div class="challenge-display" id="challengeDisplay">
+            <div>
+                <div class="challenge-category" id="challengeCategory">¡Listo para el desafío!</div>
+                <div class="challenge-text" id="challengeText">
+                    Haz clic en "GIRAR RULETA" para recibir tu primer reto creativo
+                </div>
+            </div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <span class="stat-number" id="totalSpins">0</span>
+                <span class="stat-label">Giros</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number" id="completedChallenges">0</span>
+                <span class="stat-label">Completados</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const challenges = {
+            "Reel 15s": [
+                "Crea un reel de 15 segundos sobre un producto invisible que todos necesitan",
+                "Haz un reel mostrando 'un día en la vida' de tu objeto favorito",
+                "Graba un reel explicando algo complejo en 15 segundos usando solo gestos",
+                "Crea un reel de transformación pero con algo inesperado",
+                "Haz un reel de 'antes y después' de tu escritorio/espacio de trabajo"
+            ],
+            "Título Viral": [
+                "Escribe un título viral con exactamente 5 palabras sobre tecnología",
+                "Crea un título que haga que la gente quiera hacer clic usando una pregunta",
+                "Escribe un título viral sobre algo aburrido haciéndolo emocionante",
+                "Crea un título usando solo emojis que cuente una historia completa",
+                "Escribe un título que prometa resolver un problema en 30 segundos"
+            ],
+            "Historia 1min": [
+                "Cuenta una historia completa en 1 minuto sobre un superhéroe muy peculiar",
+                "Narra la historia de amor entre dos objetos inanimados",
+                "Crea una historia de misterio que se resuelva en exactamente 60 segundos",
+                "Cuenta qué pasaría si los animales pudieran usar redes sociales",
+                "Narra una historia donde el villano resulta ser el héroe"
+            ],
+            "Post Visual": [
+                "Diseña un post visual que explique algo complejo sin usar palabras",
+                "Crea una infografía sobre 'Cómo ser creativo en 3 pasos'",
+                "Diseña un post que combine 3 colores que normalmente no van juntos",
+                "Crea un carrusel visual contando una historia en 5 imágenes",
+                "Diseña un post minimalista que transmita máxima emoción"
+            ],
+            "Copy Creativo": [
+                "Escribe un copy que venda hielo a un esquimal de forma convincente",
+                "Crea un copy para un producto que no existe pero que todos querrían",
+                "Escribe una descripción épica de la actividad más mundana",
+                "Crea un copy usando solo preguntas que genere curiosidad",
+                "Escribe un copy que haga que algo gratis parezca premium"
+            ],
+            "Video Trend": [
+                "Crea tu versión de un trend popular pero con un giro inesperado",
+                "Haz un video trend usando solo objetos de tu cocina",
+                "Crea un trend challenge que involucre a tu mascota o planta",
+                "Haz tu versión de un baile viral pero sentado en una silla",
+                "Crea un video trend educativo sobre algo que sabes hacer bien"
+            ],
+            "Foto Concept": [
+                "Toma una foto que cuente una historia sin mostrar personas",
+                "Crea una foto conceptual sobre 'el paso del tiempo'",
+                "Toma una foto usando solo sombras para crear la composición",
+                "Crea una foto que muestre 'antes y después' en una sola imagen",
+                "Toma una foto desde un ángulo que nadie esperaría"
+            ],
+            "Micro Content": [
+                "Crea un tip útil en exactamente 10 palabras",
+                "Diseña un micro-tutorial que se entienda sin sonido",
+                "Crea contenido que se pueda consumir en 5 segundos",
+                "Haz un micro-post que genere debate con una sola frase",
+                "Crea contenido micro que haga reír en menos de 3 segundos"
+            ]
+        };
+
+        let totalSpins = 0;
+        let completedChallenges = 0;
+        let isSpinning = false;
+
+        function spinWheel() {
+            if (isSpinning) return;
+            
+            isSpinning = true;
+            const spinBtn = document.getElementById('spinBtn');
+            const wheel = document.getElementById('wheel');
+            const challengeDisplay = document.getElementById('challengeDisplay');
+            
+            spinBtn.disabled = true;
+            spinBtn.textContent = '🌪️ GIRANDO...';
+            
+            // Hide current challenge
+            challengeDisplay.classList.remove('show');
+            
+            // Random rotation (multiple full rotations + random position)
+            const randomRotation = Math.floor(Math.random() * 360) + 1800; // At least 5 full rotations
+            wheel.style.transform = `rotate(${randomRotation}deg)`;
+            
+            setTimeout(() => {
+                // Calculate which section we landed on
+                const normalizedRotation = randomRotation % 360;
+                const sectionAngle = 360 / 8; // 8 sections
+                const sectionIndex = Math.floor((360 - normalizedRotation + sectionAngle/2) / sectionAngle) % 8;
+                
+                const sections = ["Reel 15s", "Título Viral", "Historia 1min", "Post Visual", "Copy Creativo", "Video Trend", "Foto Concept", "Micro Content"];
+                const selectedSection = sections[sectionIndex];
+                const challengeList = challenges[selectedSection];
+                const randomChallenge = challengeList[Math.floor(Math.random() * challengeList.length)];
+                
+                // Update challenge display
+                document.getElementById('challengeCategory').textContent = selectedSection;
+                document.getElementById('challengeText').textContent = randomChallenge;
+                
+                // Show challenge with animation
+                setTimeout(() => {
+                    challengeDisplay.classList.add('show');
+                }, 200);
+                
+                // Update stats
+                totalSpins++;
+                document.getElementById('totalSpins').textContent = totalSpins;
+                
+                // Reset button
+                spinBtn.disabled = false;
+                spinBtn.textContent = '🎲 ¡GIRAR OTRA VEZ!';
+                isSpinning = false;
+                
+            }, 3000);
+        }
+
+        // Initialize display
+        document.getElementById('challengeDisplay').classList.add('show');
+
+        // Add completed challenge functionality
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.challenge-display') && document.getElementById('challengeText').textContent !== 'Haz clic en "GIRAR RULETA" para recibir tu primer reto creativo') {
+                completedChallenges++;
+                document.getElementById('completedChallenges').textContent = completedChallenges;
+                
+                // Visual feedback
+                const display = document.getElementById('challengeDisplay');
+                display.style.background = 'linear-gradient(45deg, #4CAF50, #45a049)';
+                display.style.color = 'white';
+                
+                setTimeout(() => {
+                    display.style.background = 'white';
+                    display.style.color = '#333';
+                }, 1000);
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9854039425036f2b',t:'MTc1ODkwMjg0My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
